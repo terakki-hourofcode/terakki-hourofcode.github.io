@@ -1,0 +1,41 @@
+// Service Worker – derleme sırasında vite.config.ts bu şablondan dist/sw.js üretir (sürüm ve dosya listesi).
+// Kişisel veri önbelleğe alınmaz: yalnızca sitenin kendi dosyaları; API (supabase.co) ve Google'a dokunulmaz.
+const SURUM = "0086f61be3fb";
+const DOSYALAR = ["./","./assets/index-BrtozKSe.css","./assets/index-J5wp5EHa.js","./favicon.svg","./index.html","./karakterler/tera.webp","./karakterler/teri.webp","./logo/ilkokul_levent.webp","./logo/ilkokul_levent_beyaz.webp","./logo/ilkokul_tepeoren.webp","./logo/ilkokul_tepeoren_beyaz.webp","./logo/tvo.png","./modeller/hamster.webp","./modeller/kedi.webp","./modeller/kopek.webp","./modeller/kurbaga.webp","./modeller/panda.webp"];
+const ONBELLEK = "hoc-" + SURUM;
+const AG_SURESI = 4000; // ms; zayıf Wi-Fi'da önbellekteki kabuk açılır
+
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(ONBELLEK).then((c) => c.addAll(DOSYALAR.map((d) => new Request(d, { cache: "reload" })))).then(() => self.skipWaiting()));
+});
+
+self.addEventListener("activate", (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((adlar) => Promise.all(adlar.filter((a) => a.startsWith("hoc-") && a !== ONBELLEK).map((a) => caches.delete(a))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+async function sayfa(istek) {
+  const kontrol = new AbortController();
+  const zaman = setTimeout(() => kontrol.abort(), AG_SURESI);
+  try {
+    // Sayfa her zaman sunucuyla doğrulanır: yeni sürüm yayınlanınca ilk açılışta gelir
+    return await fetch(istek.url, { cache: "no-cache", credentials: "same-origin", signal: kontrol.signal });
+  } catch {
+    const secenek = { cacheName: ONBELLEK, ignoreSearch: true, ignoreVary: true };
+    return (await caches.match("./index.html", secenek)) || (await caches.match("./", secenek)) || Response.error();
+  } finally {
+    clearTimeout(zaman);
+  }
+}
+
+self.addEventListener("fetch", (e) => {
+  const istek = e.request;
+  if (istek.method !== "GET" || new URL(istek.url).origin !== self.location.origin) return;
+  if (istek.mode === "navigate") { e.respondWith(sayfa(istek)); return; }
+  // Dosya adları içerik özetli (assets/index-XXXX.js): önbellekteki kopya her zaman doğrudur
+  // ignoreVary: modül betiği isteği Origin başlığı taşır; önbellekteki kopya yine de aynı dosyadır
+  e.respondWith(caches.match(istek, { cacheName: ONBELLEK, ignoreSearch: true, ignoreVary: true }).then((c) => c || fetch(istek)));
+});
