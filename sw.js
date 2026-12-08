@@ -1,7 +1,7 @@
 // Service Worker – derleme sırasında vite.config.ts bu şablondan dist/sw.js üretir (sürüm ve dosya listesi).
 // Kişisel veri önbelleğe alınmaz: yalnızca sitenin kendi dosyaları; API (supabase.co) ve Google'a dokunulmaz.
-const SURUM = "07dc16861933";
-const DOSYALAR = ["./","./assets/index-Dr1WQ6LR.js","./assets/index-DzYVFCaD.css","./favicon.svg","./index.html","./karakterler/tera.webp","./karakterler/teri.webp","./logo/ilkokul_levent.webp","./logo/ilkokul_levent_beyaz.webp","./logo/ilkokul_tepeoren.webp","./logo/ilkokul_tepeoren_beyaz.webp","./logo/tvo.png","./modeller/hamster.webp","./modeller/kedi.webp","./modeller/kopek.webp","./modeller/kurbaga.webp","./modeller/panda.webp"];
+const SURUM = "fff4b2814601";
+const DOSYALAR = ["./","./assets/index-DZ73vxMc.css","./assets/index-ylq8jHho.js","./favicon.svg","./index.html","./karakterler/tera.webp","./karakterler/teri.webp","./logo/ilkokul_levent.webp","./logo/ilkokul_levent_beyaz.webp","./logo/ilkokul_tepeoren.webp","./logo/ilkokul_tepeoren_beyaz.webp","./logo/tvo.png","./modeller/hamster.webp","./modeller/kedi.webp","./modeller/kopek.webp","./modeller/kurbaga.webp","./modeller/panda.webp"];
 const ONBELLEK = "hoc-" + SURUM;
 const AG_SURESI = 4000; // ms; zayıf Wi-Fi'da önbellekteki kabuk açılır
 
